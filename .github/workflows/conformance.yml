@@ -1,0 +1,48 @@
+# Verifies the published site against the Open Agentic Web MVP 0.3 spec
+# using the official conformance checker (cognizant-ai-labs/agentic-web).
+# It runs against the live GitHub Pages URL, not local files.
+name: Conformance check
+
+on:
+  push:
+    branches: [main]
+    paths:
+      # The workflow file itself is listed so that adding or fixing it
+      # also triggers a run.
+      - .github/workflows/conformance.yml
+      - agent-manifest.json
+      - global_opportunities_hub.network.json
+      - index.html
+      - data/**
+      - links.json
+  workflow_dispatch:
+
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Check out the official conformance checker
+        uses: actions/checkout@v4
+        with:
+          repository: cognizant-ai-labs/agentic-web
+          path: agentic-web
+
+      - name: Install Chrome for Testing (stable)
+        run: npx -y @puppeteer/browsers install chrome@stable
+
+      # Give GitHub Pages a moment to publish the pushed files before
+      # the check reads the live site.
+      - name: Wait for Pages deploy
+        run: sleep 60
+
+      - name: Run the official conformance check on the live site
+        run: |
+          CHROME_BIN=$(find "$HOME/.cache/puppeteer/chrome" -type f -name chrome -path "*chrome-linux64*" | head -n 1)
+          echo "Chrome: $CHROME_BIN"
+          cd agentic-web
+          node conformance/check_site.mjs --chrome "$CHROME_BIN" https://nguyenphuongtrinh38370-hash.github.io/global-opportunities/
