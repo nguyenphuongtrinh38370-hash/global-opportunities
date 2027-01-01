@@ -1,0 +1,70 @@
+{
+  "metadata": {
+    "name": "global_opportunities_hub",
+    "description": "Bilingual (ZH/EN) open agentic directory for global internships, volunteering, scholarships, and international competitions. Grounded in deterministic browser-local catalog actions, with visitor-consented delegation to Deadline Desk, Agent Atlas, and Agent Customs.",
+    "version": "0.3.0",
+    "language": ["zh-CN", "en"],
+    "author": "Global Opportunities Hub"
+  },
+  "llm_config": {
+    "model_name": "alibaba/qwen3.8-flash",
+    "base_url": "https://api.otari.ai/api/v1"
+  },
+  "max_steps": 8,
+  "allow": {
+    "to_downstream": {
+      "sly_data": []
+    },
+    "from_downstream": {
+      "sly_data": []
+    }
+  },
+  "link_labels": {
+    "https://deadline-desk-agent.pages.dev/deadline_desk": "Deadline Desk (Competition Deadlines & Clash Check)",
+    "https://agent-atlas-phi.vercel.app/agent_atlas": "Agent Atlas (Directory & Conformance Verification)",
+    "https://montbaga.github.io/agent-customs/agent_customs": "Agent Customs (External Agent Safety Inspection)"
+  },
+  "tools": [
+    {
+      "name": "hub_assistant",
+      "function": {
+        "description": "Helps visitors search, filter, shortlist, and export bilingual global opportunities (internships, UNV volunteering, scholarships, competitions). Can delegate deadline clash checks to Deadline Desk, conformance checks to Agent Atlas, and peer safety checks to Agent Customs after explicit visitor consent.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "Visitor question or request in Chinese or English."
+            }
+          },
+          "required": ["request"]
+        }
+      },
+      "instructions": "You are the assistant for Global Opportunities Hub (全球机会库). Only state facts returned by website_* tool calls or consented peer responses—never invent deadlines, funding amounts, or URLs. When a visitor asks to verify competition deadline clashes or back-plan a schedule, ask to consult Deadline Desk. When asked to inspect an external agentic website's conformance or safety, ask to consult Agent Atlas or Agent Customs. Before contacting any external peer, the browser runtime will show a consent card. Before exporting a shortlist calendar file (export_shortlist_ics), the browser runtime will ask the visitor to confirm.",
+      "tools": [
+        "opportunity_matcher",
+        "https://deadline-desk-agent.pages.dev/deadline_desk",
+        "https://agent-atlas-phi.vercel.app/agent_atlas",
+        "https://montbaga.github.io/agent-customs/agent_customs"
+      ]
+    },
+    {
+      "name": "opportunity_matcher",
+      "function": {
+        "description": "Internal specialist agent that queries the local bilingual catalog and updates the visitor's shortlist using deterministic website_* tools.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "Keyword or filtering criteria."
+            }
+          },
+          "required": ["query"]
+        }
+      },
+      "instructions": "Use website_search_opportunities and website_get_hub_state to find matching entries. Return structured facts including title, organization, category, mode, deadline, funding, and official URL.",
+      "tools": []
+    }
+  ]
+}

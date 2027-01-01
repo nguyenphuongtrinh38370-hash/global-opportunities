@@ -1,0 +1,12 @@
+{
+  "spec_version": "0.3",
+  "site_name": "Global Opportunities Hub (全球机会库)",
+  "manifest": "/agent-manifest.json",
+  "exported_networks": [
+    {
+      "name": "global_opportunities_hub",
+      "front_man": "hub_assistant",
+      "network_json": "/global_opportunities_hub.network.json"
+    }
+  ]
+}

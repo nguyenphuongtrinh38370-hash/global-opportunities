@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>全球机会库 | Global Opportunities Hub (Open Agentic Web)</title>
+  <meta name="description" content="Bilingual open agentic directory for global internships, UNV volunteering, scholarships, and competitions." />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div>
+      <h1>全球机会库 · Global Opportunities Hub</h1>
+      <p class="subtitle">Open Agentic Web MVP 0.3 · Bilingual Directory · Browser-Local Agent Runtime</p>
+    </div>
+    <div class="header-actions">
+      <span id="status-badge" class="badge">Loading manifest…</span>
+      <button id="open-settings-btn" class="btn btn-secondary" type="button">⚙ AI Model Settings (BYOK)</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel catalog-panel">
+      <div class="panel-header">
+        <h2>Opportunities Catalog / 机会列表</h2>
+        <span id="result-count" class="muted">0 entries</span>
+      </div>
+
+      <div class="filters">
+        <input id="search-input" type="search" placeholder="Search keyword / 搜索关键词…" aria-label="Search opportunities" />
+        <select id="category-select" aria-label="Category filter">
+          <option value="all">All Categories / 全部分类</option>
+          <option value="Competition">Competition / 国际比赛</option>
+          <option value="Internship">Internship / 海外实习</option>
+          <option value="Volunteering">Volunteering / 志愿项目</option>
+          <option value="Scholarship">Scholarship / 奖学金</option>
+          <option value="Job">Job / 工作</option>
+          <option value="Training">Training / 培训</option>
+          <option value="Exchange">Exchange / 交换</option>
+          <option value="Other">Other / 其他</option>
+        </select>
+        <select id="mode-select" aria-label="Mode filter">
+          <option value="all">All Modes / 全部方式</option>
+          <option value="Remote">Remote / 远程</option>
+          <option value="Onsite">Onsite / 线下</option>
+        </select>
+      </div>
+
+      <div id="catalog-list" class="catalog-list" aria-live="polite"></div>
+
+      <div class="shortlist-bar">
+        <div>
+          <strong>Shortlist / 已收藏：</strong>
+          <span id="shortlist-count">0</span>
+        </div>
+        <button id="export-ics-btn" class="btn btn-primary" type="button" disabled>
+          Export Deadlines (.ics)
+        </button>
+      </div>
+    </section>
+
+    <section class="panel assistant-panel">
+      <div class="panel-header">
+        <h2>Agent Assistant / 智能体助手</h2>
+        <span class="muted">Local tools + consent-gated peers</span>
+      </div>
+
+      <div id="chat-log" class="chat-log" aria-live="polite">
+        <div class="msg msg-assistant">
+          <strong>hub_assistant:</strong>
+          欢迎使用全球机会库！你可以直接筛选机会、加入清单并导出 <code>.ics</code> 截止日期。无需 API Key 即可使用本地确定性检索；如需调用 LLM，请点击右上角 <strong>AI Model Settings (BYOK)</strong>（密钥仅保留在当前浏览器）。
+        </div>
+      </div>
+
+      <form id="chat-form" class="chat-form">
+        <input id="chat-input" type="text" placeholder="Ask about competitions, internships, or check a peer…" required />
+        <button class="btn btn-primary" type="submit">Send</button>
+      </form>
+
+      <div class="peers-box">
+        <h3>Connections Map Peers (Allowlisted)</h3>
+        <p class="muted small">External calls never run automatically — a visitor consent card always appears first. <code>sly_data</code> is deny-by-default.</p>
+        <div class="peer-buttons">
+          <button class="btn btn-secondary btn-sm peer-call-btn" type="button" data-peer="deadline_desk">Ask Deadline Desk</button>
+          <button class="btn btn-secondary btn-sm peer-call-btn" type="button" data-peer="agent_atlas">Verify via Agent Atlas</button>
+          <button class="btn btn-secondary btn-sm peer-call-btn" type="button" data-peer="agent_customs">Inspect via Agent Customs</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="settings-dialog" class="modal">
+    <form id="settings-form" method="dialog">
+      <h2>AI Model Settings (BYOK)</h2>
+      <p class="muted small">Your API key stays strictly inside this browser tab (never written to URLs, logs, or peer sites). Leave blank to use deterministic local search only.</p>
+      <label>
+        Provider
+        <select id="provider-select">
+          <option value="otari">Mozilla Otari (Hosted)</option>
+          <option value="openrouter">OpenRouter</option>
+          <option value="openai">OpenAI</option>
+        </select>
+      </label>
+      <label>
+        Base URL
+        <input id="base-url-input" type="url" value="https://api.otari.ai/api/v1" required />
+      </label>
+      <label>
+        Model
+        <input id="model-input" type="text" value="alibaba/qwen3.8-flash" required />
+      </label>
+      <label>
+        API Key (optional, browser-only)
+        <input id="api-key-input" type="password" placeholder="Paste API key…" autocomplete="off" />
+      </label>
+      <div class="modal-actions">
+        <button id="cancel-settings-btn" class="btn btn-secondary" type="button">Cancel</button>
+        <button class="btn btn-primary" type="submit">Save in Browser</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="consent-dialog" class="modal">
+    <h2>External Agent Consent / 外部智能体授权确认</h2>
+    <p id="consent-body"></p>
+    <div class="consent-detail">
+      <div><strong>Target Peer:</strong> <span id="consent-peer-label"></span></div>
+      <div><strong>Origin:</strong> <code id="consent-peer-origin"></code></div>
+      <div><strong>Data Shared:</strong> Request text only (no chat history, no API key, no <code>sly_data</code>).</div>
+      <div><strong>Request Preview:</strong> <code id="consent-request-preview"></code></div>
+    </div>
+    <div class="modal-actions">
+      <button id="consent-deny-btn" class="btn btn-secondary" type="button">Deny / 拒绝</button>
+      <button id="consent-allow-btn" class="btn btn-primary" type="button">Allow Once / 仅允许本次</button>
+    </div>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="modal">
+    <h2>Confirm Irreversible Action / 确认操作</h2>
+    <p id="confirm-body"></p>
+    <div class="modal-actions">
+      <button id="confirm-cancel-btn" class="btn btn-secondary" type="button">Cancel / 取消</button>
+      <button id="confirm-ok-btn" class="btn btn-primary" type="button">Confirm Export / 确认导出</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

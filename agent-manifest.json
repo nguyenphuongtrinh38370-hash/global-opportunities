@@ -1,0 +1,84 @@
+{
+  "spec_version": "0.3",
+  "name": "global_opportunities_hub",
+  "display_name": "Global Opportunities Hub (全球机会库)",
+  "description": "Bilingual (ZH/EN) open agentic directory for overseas internships, UNV remote volunteering, scholarships, and international competitions. Built for the Open Agentic Web Challenge.",
+  "front_man": "hub_assistant",
+  "hocon": "./global_opportunities_hub.network.json",
+  "links": "./links.json",
+  "bridge": "./bridge/action-bridge.html",
+  "llm_router": {
+    "provider": "openai-compatible",
+    "base_url": "https://api.otari.ai/api/v1",
+    "default_model": "alibaba/qwen3.8-flash",
+    "publisher_funded": false,
+    "byok_supported": true,
+    "supported_providers": [
+      {
+        "id": "otari",
+        "label": "Mozilla Otari (Hosted)",
+        "base_url": "https://api.otari.ai/api/v1",
+        "default_model": "alibaba/qwen3.8-flash"
+      },
+      {
+        "id": "openrouter",
+        "label": "OpenRouter",
+        "base_url": "https://openrouter.ai/api/v1",
+        "default_model": "openai/gpt-4o-mini"
+      },
+      {
+        "id": "openai",
+        "label": "OpenAI",
+        "base_url": "https://api.openai.com/v1",
+        "default_model": "gpt-4o-mini"
+      }
+    ]
+  },
+  "peer_policy": "allowlist",
+  "allowed_peers": [
+    "https://deadline-desk-agent.pages.dev",
+    "https://agent-atlas-phi.vercel.app",
+    "https://montbaga.github.io"
+  ],
+  "privacy": {
+    "sly_data_default": "deny",
+    "allowed_downstream_fields": [],
+    "consent_required_before_peer_call": true,
+    "byok_key_egress": "selected_llm_router_only"
+  },
+  "actions": {
+    "agentTools": [
+      {
+        "name": "get_hub_state",
+        "effect": "read",
+        "description": "Read the current hub filter state, opportunity count, and visitor shortlist."
+      },
+      {
+        "name": "search_opportunities",
+        "effect": "read",
+        "description": "Filter bilingual global opportunities by category, mode, region, or keyword."
+      },
+      {
+        "name": "add_to_shortlist",
+        "effect": "write",
+        "description": "Add an opportunity ID to the visitor's browser-local shortlist (reversible)."
+      },
+      {
+        "name": "export_shortlist_ics",
+        "effect": "irreversible",
+        "description": "Export the visitor's shortlist deadlines to a downloadable .ics calendar file after browser confirmation."
+      }
+    ]
+  },
+  "shared_bridge_actions": [
+    {
+      "name": "search_opportunities",
+      "effect": "read",
+      "allowed_callers": [
+        "https://deadline-desk-agent.pages.dev",
+        "https://agent-atlas-phi.vercel.app",
+        "https://montbaga.github.io"
+      ]
+    }
+  ]
+}

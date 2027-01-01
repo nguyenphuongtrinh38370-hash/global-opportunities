@@ -1,0 +1,23 @@
+{
+  "version": "0.3",
+  "peers": {
+    "deadline_desk": {
+      "url": "https://deadline-desk-agent.pages.dev/deadline_desk",
+      "origin": "https://deadline-desk-agent.pages.dev",
+      "label": "Deadline Desk",
+      "purpose": "Deterministic competition deadline verification, days-left math, and clash detection."
+    },
+    "agent_atlas": {
+      "url": "https://agent-atlas-phi.vercel.app/agent_atlas",
+      "origin": "https://agent-atlas-phi.vercel.app",
+      "label": "Agent Atlas",
+      "purpose": "Community directory discovery and Open Agentic Web spec conformance verification."
+    },
+    "agent_customs": {
+      "url": "https://montbaga.github.io/agent-customs/agent_customs",
+      "origin": "https://montbaga.github.io",
+      "label": "Agent Customs",
+      "purpose": "Pre-call safety checks (Papers, Contraband, Itinerary, Privacy, Identity) for external agent networks."
+    }
+  }
+}

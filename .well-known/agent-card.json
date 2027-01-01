@@ -1,0 +1,20 @@
+{
+  "name": "Global Opportunities Hub (全球机会库)",
+  "description": "Bilingual (ZH/EN) open agentic directory for global internships, UNV volunteering, scholarships, and international competitions.",
+  "version": "0.3.0",
+  "protocol": "open-agentic-web-mvp-0.3",
+  "manifest_url": "../agent-manifest.json",
+  "capabilities": {
+    "bilingual": ["zh-CN", "en"],
+    "browser_runtime": true,
+    "byok": true,
+    "consent_gated_peer_calls": true
+  },
+  "skills": [
+    {
+      "id": "search_opportunities",
+      "name": "Search Global Opportunities",
+      "description": "Filter internships, volunteering, scholarships, and competitions by category, mode, region, or keyword."
+    }
+  ]
+}
