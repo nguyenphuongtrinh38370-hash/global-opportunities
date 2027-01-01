@@ -5,6 +5,13 @@
   "description": "Bilingual (ZH/EN) open agentic directory for overseas internships, UNV remote volunteering, scholarships, and international competitions. Built for the Open Agentic Web Challenge.",
   "front_man": "hub_assistant",
   "hocon": "./global_opportunities_hub.network.json",
+  "networks": [
+    {
+      "name": "global_opportunities_hub",
+      "front_man": "hub_assistant",
+      "hocon": "./global_opportunities_hub.network.json"
+    }
+  ],
   "links": "./links.json",
   "bridge": "./bridge/action-bridge.html",
   "llm_router": {
