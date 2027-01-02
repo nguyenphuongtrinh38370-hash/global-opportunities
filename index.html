@@ -4,14 +4,18 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>全球机会库 | Global Opportunities Hub (Open Agentic Web)</title>
-  <meta name="description" content="Bilingual open agentic directory for global internships, UNV volunteering, scholarships, and competitions." />
+  <meta name="description" content="找实习、志愿、奖学金和比赛。每个截止日期都对过官方页面。" />
   <link rel="stylesheet" href="./styles.css" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet" />
 </head>
 <body>
-  <header class="site-header">
+  <header class="masthead">
     <div>
       <h1>全球机会库 · Global Opportunities Hub</h1>
-      <p class="subtitle">Open Agentic Web MVP 0.3 · Bilingual Directory · Browser-Local Agent Runtime</p>
+      <p class="subtitle">找实习、志愿、奖学金和比赛。每个截止日期都对过官方页面。</p>
     </div>
     <div class="header-actions">
       <span id="status-badge" class="badge">Loading manifest…</span>
@@ -19,33 +23,31 @@
     </div>
   </header>
 
+  <div class="filter-bar">
+    <div class="filter-bar-inner">
+      <input id="search-input" type="search" placeholder="Search keyword / 搜索关键词…" aria-label="Search opportunities" />
+      <select id="category-select" aria-label="Category filter">
+        <option value="all">All Categories / 全部分类</option>
+        <option value="Competition">Competition / 国际比赛</option>
+        <option value="Internship">Internship / 海外实习</option>
+        <option value="Volunteering">Volunteering / 志愿项目</option>
+        <option value="Scholarship">Scholarship / 奖学金</option>
+        <option value="Job">Job / 工作</option>
+        <option value="Training">Training / 培训</option>
+        <option value="Exchange">Exchange / 交换</option>
+        <option value="Other">Other / 其他</option>
+      </select>
+      <select id="mode-select" aria-label="Mode filter">
+        <option value="all">All Modes / 全部方式</option>
+        <option value="Remote">Remote / 远程</option>
+        <option value="Onsite">Onsite / 线下</option>
+      </select>
+      <span id="result-count" class="muted">0 entries</span>
+    </div>
+  </div>
+
   <main class="layout">
-    <section class="panel catalog-panel">
-      <div class="panel-header">
-        <h2>Opportunities Catalog / 机会列表</h2>
-        <span id="result-count" class="muted">0 entries</span>
-      </div>
-
-      <div class="filters">
-        <input id="search-input" type="search" placeholder="Search keyword / 搜索关键词…" aria-label="Search opportunities" />
-        <select id="category-select" aria-label="Category filter">
-          <option value="all">All Categories / 全部分类</option>
-          <option value="Competition">Competition / 国际比赛</option>
-          <option value="Internship">Internship / 海外实习</option>
-          <option value="Volunteering">Volunteering / 志愿项目</option>
-          <option value="Scholarship">Scholarship / 奖学金</option>
-          <option value="Job">Job / 工作</option>
-          <option value="Training">Training / 培训</option>
-          <option value="Exchange">Exchange / 交换</option>
-          <option value="Other">Other / 其他</option>
-        </select>
-        <select id="mode-select" aria-label="Mode filter">
-          <option value="all">All Modes / 全部方式</option>
-          <option value="Remote">Remote / 远程</option>
-          <option value="Onsite">Onsite / 线下</option>
-        </select>
-      </div>
-
+    <section class="catalog">
       <div id="catalog-list" class="catalog-list" aria-live="polite"></div>
 
       <div class="shortlist-bar">
@@ -62,28 +64,27 @@
     <section class="panel assistant-panel">
       <div class="panel-header">
         <h2>Agent Assistant / 智能体助手</h2>
-        <span class="muted">Local tools + consent-gated peers</span>
+        <span class="muted">只查这份名单 · 找别人之前先问你</span>
       </div>
 
       <div id="chat-log" class="chat-log" aria-live="polite">
         <div class="msg msg-assistant">
-          <strong>hub_assistant:</strong>
-          欢迎使用全球机会库！你可以直接筛选机会、加入清单并导出 <code>.ics</code> 截止日期。无需 API Key 即可使用本地确定性检索；如需调用 LLM，请点击右上角 <strong>AI Model Settings (BYOK)</strong>（密钥仅保留在当前浏览器）。
+          <strong>hub_assistant:</strong> 筛一筛，收藏几条，截止日期可以导到你的日历里。直接问我也行，我只查这份名单，不现编。想让我动脑子，就在右上角填你自己的 key，key 只留在你这个标签页。
         </div>
       </div>
 
       <form id="chat-form" class="chat-form">
-        <input id="chat-input" type="text" placeholder="Ask about competitions, internships, or check a peer…" required />
+        <input id="chat-input" type="text" placeholder="比如：帮我找个三月截止的比赛" required />
         <button class="btn btn-primary" type="submit">Send</button>
       </form>
 
       <div class="peers-box">
-        <h3>Connections Map Peers (Allowlisted)</h3>
-        <p class="muted small">External calls never run automatically — a visitor consent card always appears first. <code>sly_data</code> is deny-by-default.</p>
+        <h3>常联系的三个站</h3>
+        <p class="muted small">找它们之前，一定先问你。默认什么都不往外发。</p>
         <div class="peer-buttons">
-          <button class="btn btn-secondary btn-sm peer-call-btn" type="button" data-peer="deadline_desk">Ask Deadline Desk</button>
-          <button class="btn btn-secondary btn-sm peer-call-btn" type="button" data-peer="agent_atlas">Verify via Agent Atlas</button>
-          <button class="btn btn-secondary btn-sm peer-call-btn" type="button" data-peer="agent_customs">Inspect via Agent Customs</button>
+          <button class="btn btn-secondary btn-sm peer-call-btn" type="button" data-peer="deadline_desk">问 Deadline Desk</button>
+          <button class="btn btn-secondary btn-sm peer-call-btn" type="button" data-peer="agent_atlas">让 Agent Atlas 查一下</button>
+          <button class="btn btn-secondary btn-sm peer-call-btn" type="button" data-peer="agent_customs">让 Agent Customs 看一眼</button>
         </div>
       </div>
     </section>
@@ -92,7 +93,7 @@
   <dialog id="settings-dialog" class="modal">
     <form id="settings-form" method="dialog">
       <h2>AI Model Settings (BYOK)</h2>
-      <p class="muted small">Your API key stays strictly inside this browser tab (never written to URLs, logs, or peer sites). Leave blank to use deterministic local search only.</p>
+      <p class="muted small">你的 key 只留在你这个标签页，不会写进链接、日志，也不会发给别的站。不填也能用，我就按名单查。</p>
       <label>
         Provider
         <select id="provider-select">
@@ -121,13 +122,13 @@
   </dialog>
 
   <dialog id="consent-dialog" class="modal">
-    <h2>External Agent Consent / 外部智能体授权确认</h2>
+    <h2>先问你一句</h2>
     <p id="consent-body"></p>
     <div class="consent-detail">
-      <div><strong>Target Peer:</strong> <span id="consent-peer-label"></span></div>
-      <div><strong>Origin:</strong> <code id="consent-peer-origin"></code></div>
-      <div><strong>Data Shared:</strong> Request text only (no chat history, no API key, no <code>sly_data</code>).</div>
-      <div><strong>Request Preview:</strong> <code id="consent-request-preview"></code></div>
+      <div><strong>找谁：</strong> <span id="consent-peer-label"></span></div>
+      <div><strong>对方地址：</strong> <code id="consent-peer-origin"></code></div>
+      <div><strong>会发过去的：</strong> 只发你这句话。不发聊天记录，不发 key。</div>
+      <div><strong>你这句话：</strong> <code id="consent-request-preview"></code></div>
     </div>
     <div class="modal-actions">
       <button id="consent-deny-btn" class="btn btn-secondary" type="button">Deny / 拒绝</button>
@@ -136,7 +137,7 @@
   </dialog>
 
   <dialog id="confirm-dialog" class="modal">
-    <h2>Confirm Irreversible Action / 确认操作</h2>
+    <h2>确认导出</h2>
     <p id="confirm-body"></p>
     <div class="modal-actions">
       <button id="confirm-cancel-btn" class="btn btn-secondary" type="button">Cancel / 取消</button>

@@ -109,6 +109,45 @@ export class AgenticRuntime {
     }
   }
 
+  // OpenAI-compatible function tools for the site actions, built from the
+  // manifest's agentTools (name, description, effect) plus a parameter schema
+  // per action. The `effect` field is what the Open Agentic Web conformance
+  // checker reads to tell reads from writes and irreversible actions, so it
+  // is carried on each function definition, next to its parameters.
+  modelTools() {
+    const defs = this.manifest?.actions?.agentTools || [];
+    const parameters = {
+      get_hub_state: { type: "object", properties: {} },
+      search_opportunities: {
+        type: "object",
+        properties: {
+          query: { type: "string", description: "Keyword matched against title, organization, category, region, or description." },
+          category: { type: "string", description: "Category filter, e.g. Competition, Internship, Scholarship." },
+          mode: { type: "string", description: "Mode filter: Remote or Onsite." }
+        }
+      },
+      add_to_shortlist: {
+        type: "object",
+        properties: {
+          id: { type: "string", description: "Opportunity ID, e.g. opp-001." }
+        },
+        required: ["id"]
+      },
+      export_shortlist_ics: { type: "object", properties: {} }
+    };
+    return defs
+      .filter((d) => this.actions[d.name])
+      .map((d) => ({
+        type: "function",
+        function: {
+          name: d.name,
+          description: d.description || "",
+          parameters: parameters[d.name] || { type: "object", properties: {} },
+          effect: d.effect
+        }
+      }));
+  }
+
   async chat(userMessage) {
     // Always gather grounded local state first (deterministic).
     const matches = await this.runAction("search_opportunities", { query: userMessage });
@@ -126,26 +165,61 @@ export class AgenticRuntime {
 
     const endpoint = `${this.config.baseUrl.replace(/\/$/, "")}/chat/completions`;
     const systemPrompt = `${this.network.tools[0].instructions}\n\nGrounded local state:\n${JSON.stringify({ total: state.total, shortlist: state.shortlist, top_matches: matches.opportunities.slice(0, 6) })}`;
+    const tools = this.modelTools();
 
-    const res = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${this.config.apiKey}`
-      },
-      body: JSON.stringify({
-        model: this.config.model,
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: userMessage }
-        ]
-      })
-    });
+    const messages = [
+      { role: "system", content: systemPrompt },
+      { role: "user", content: userMessage }
+    ];
 
-    if (!res.ok) {
-      throw new Error(`LLM router HTTP ${res.status}: ${await res.text()}`);
+    // Tool-calling loop: offer the site actions as tools, run each tool call
+    // the model makes, and send the result back so the model answers from
+    // grounded data instead of inventing it. The round cap stops a model
+    // that keeps calling tools without ever giving a final answer.
+    for (let round = 0; round < 6; round += 1) {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${this.config.apiKey}`
+        },
+        body: JSON.stringify({ model: this.config.model, messages, tools })
+      });
+      if (!res.ok) {
+        throw new Error(`LLM router HTTP ${res.status}: ${await res.text()}`);
+      }
+      const data = await res.json();
+      const message = data.choices?.[0]?.message || {};
+      const toolCalls = Array.isArray(message.tool_calls) ? message.tool_calls : [];
+      if (toolCalls.length === 0) {
+        return message.content || "No response from model.";
+      }
+      messages.push({
+        role: "assistant",
+        content: message.content ?? null,
+        tool_calls: toolCalls
+      });
+      for (const call of toolCalls) {
+        const name = call?.function?.name;
+        let args = {};
+        try {
+          args = JSON.parse(call?.function?.arguments || "{}") || {};
+        } catch {
+          args = {};
+        }
+        let result;
+        try {
+          result = await this.runAction(name, args);
+        } catch (err) {
+          result = { ok: false, error: err.message || String(err) };
+        }
+        messages.push({
+          role: "tool",
+          tool_call_id: call?.id || "",
+          content: JSON.stringify(result)
+        });
+      }
     }
-    const data = await res.json();
-    return data.choices?.[0]?.message?.content || "No response from model.";
+    return "The model kept calling tools without giving a final answer.";
   }
 }
